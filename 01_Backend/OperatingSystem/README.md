@@ -5,7 +5,7 @@
 | [进程和线程有什么区别？哪些共享，哪些独立？](OperatingSystem.md#q8) | ⚪ 未复习 |
 | [为什么线程段错误可能导致整个进程退出？](OperatingSystem.md#q7) | ⚪ 未复习 |
 | [为什么同一进程内的线程切换通常更轻？](OperatingSystem.md#extra25) | ⚪ 未复习 |
-| [死锁的四个必要条件是什么？](OperatingSystem.md#extra26) | ⚪ 未复习 |
+| [死锁的四个必要条件是什么？](OperatingSystem.md#extra26) | 🟢 已掌握 |
 
 | 知识点 · 并发控制 | 掌握情况 |
 | --- | --- |

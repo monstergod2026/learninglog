@@ -2,8 +2,8 @@
 
 | 知识点 · 传输层 | 掌握情况 |
 | --- | --- |
-| [TCP 和 UDP 有什么区别？](ComputerNetwork.md#extra30) | ⚪ 未复习 |
-| [TCP 靠什么实现可靠传输？](ComputerNetwork.md#q52) | ⚪ 未复习 |
+| [TCP 和 UDP 有什么区别？](ComputerNetwork.md#extra30) | 🟡 不熟练 |
+| [TCP 靠什么实现可靠传输？](ComputerNetwork.md#q52) | 🟡 不熟练 |
 | [TCP 为什么需要三次握手？](ComputerNetwork.md#extra32) | ⚪ 未复习 |
 | [断开连接为什么常见四次挥手？](ComputerNetwork.md#extra33) | ⚪ 未复习 |
 | [TIME_WAIT 为什么要等 2MSL？](ComputerNetwork.md#extra34) | ⚪ 未复习 |

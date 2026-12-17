@@ -2,7 +2,7 @@
 
 | 知识点 · 进程管理 | 掌握情况 |
 | --- | --- |
-| [fork、exec、waitpid、dup2、setrlimit 分别做什么？](Linux.md#q9) | ⚪ 未复习 |
+| [fork、exec、waitpid、dup2、setrlimit 分别做什么？](Linux.md#q9) | 🟢 已掌握 |
 | [fork 后会立即复制全部内存吗？](Linux.md#extra13) | ⚪ 未复习 |
 | [僵尸进程和孤儿进程有什么区别？](Linux.md#extra14) | ⚪ 未复习 |
 
