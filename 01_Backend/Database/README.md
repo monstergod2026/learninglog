@@ -7,6 +7,10 @@
 
 | 知识点 · MySQL | 掌握情况 |
 | --- | --- |
+| [一条 SELECT 语句怎样执行？](Database.md#一条-select-语句怎样执行) | ⚪ 未复习 |
+| [InnoDB 表的数据存在哪些文件里？](Database.md#innodb-表的数据存在哪些文件里) | ⚪ 未复习 |
+| [表空间、段、区、页和行有什么关系？](Database.md#表空间段区页和行有什么关系) | ⚪ 未复习 |
+| [COMPACT 行格式怎样存一条记录？](Database.md#compact-行格式怎样存一条记录) | ⚪ 未复习 |
 | [为什么常用 B+ 树？](Database.md#extra42) | ⚪ 未复习 |
 | [什么是回表？怎样避免？](Database.md#extra43) | ⚪ 未复习 |
 | [什么是最左前缀原则？](Database.md#extra44) | ⚪ 未复习 |

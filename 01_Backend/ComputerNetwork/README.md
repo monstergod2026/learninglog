@@ -15,3 +15,9 @@
 | [HTTP 分块传输、SSE、流式 JSON 是什么关系？](ComputerNetwork.md#q68) | ⚪ 未复习 |
 | [SSE 和 WebSocket 怎么选？](ComputerNetwork.md#extra38) | ⚪ 未复习 |
 | [一次读取能得到几个 SSE 事件？](ComputerNetwork.md#extra39) | ⚪ 未复习 |
+
+| 知识点 · Linux 网络收发 | 掌握情况 |
+| --- | --- |
+| [网卡收到数据后，应用怎样读到它？](ComputerNetwork.md#网卡收到数据后应用怎样读到它) | ⚪ 未复习 |
+| [调用 send 后，数据怎样发到网卡？](ComputerNetwork.md#调用-send-后数据怎样发到网卡) | ⚪ 未复习 |
+| [发送数据一定要拷贝三次吗？](ComputerNetwork.md#发送数据一定要拷贝三次吗) | ⚪ 未复习 |
