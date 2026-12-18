@@ -35,19 +35,35 @@ SELECT id, amount FROM orders WHERE user_id = 42;
 3. **选择执行计划**。优化器估算不同访问路径的成本。若用户 42 只有少量订单，走二级索引通常划算。若匹配了表中大部分行，逐条回表可能比全表扫描更贵。
 4. **读取并返回**。执行器按照计划调用存储引擎。若走二级索引，InnoDB 先找到对应的主键，再到聚簇索引读取 `amount`。执行器处理结果并返回客户端。
 
+![MySQL Server 层与存储引擎，图中含旧版查询缓存](images/Pasted%20image%2020261217203051.png)
+
 **把查询列改成只有 id 呢？** 二级索引叶子记录中已有主键值，通常可以通过覆盖索引完成查询。给 SQL 加上 `EXPLAIN`，重点看 `key`（选用的索引）、`rows`（估算扫描行数）和 `Extra` 中是否出现 `Using index`。
 
-**图里的查询缓存还有吗？** MySQL 8.0 已移除 Server 层的查询缓存。InnoDB 的 Buffer Pool 仍会缓存数据页和索引页。重复执行 SQL 时，即使无需读盘，仍要执行查询。
+**Server 层和 InnoDB 各负责什么？**
 
-![MySQL Server 层与存储引擎，图中含旧版查询缓存](../../Pasted%20image%2020261217203051.png)
+| 这一条查询要解决的问题 | 负责的组件 |
+| --- | --- |
+| 表和字段能否解析，SQL 是否合法？ | Server 层的解析器和预处理器 |
+| 走二级索引还是扫描全表？ | Server 层的优化器 |
+| 按计划请求记录并返回结果 | Server 层的执行器 |
+| 定位索引页、读取记录、按需回表 | InnoDB 存储引擎 |
+
+**为什么同一条 SQL 执行第二次可能更快？** MySQL 8.0 已移除 Server 层的查询缓存。InnoDB 的 Buffer Pool 仍会缓存数据页和索引页。重复执行 SQL 时，即使无需读盘，仍要执行查询。
 
 ### InnoDB 表的数据存在哪些文件里？
 
 开启独立表空间时，普通非分区表 `orders` 的数据及索引通常放在 `orders.ibd`。聚簇索引和二级索引可以在同一个文件里各自组织成 B+ 树。使用通用表空间时，多张表也可以共用一个表空间。
 
-原图是旧版本的目录示例。`.frm` 保存表定义，`db.opt` 保存库的默认字符集和排序规则等信息。MySQL 8.0 将这些元数据纳入数据字典，查看表定义可以直接执行 `SHOW CREATE TABLE orders;`。
+在 MySQL 5.7 的数据库目录中，`.frm` 保存表定义，`db.opt` 保存库的默认字符集和排序规则等信息。MySQL 8.0 将这些元数据纳入数据字典。
 
-![旧版 MySQL 数据库目录](../../Pasted%20image%2020261217203356.png)
+![旧版 MySQL 数据库目录](images/Pasted%20image%2020261217203356.png)
+
+**怎么核对自己的环境？** 用下面两条语句查看当前默认设置和表定义。当前开关只说明新建表的默认行为，已有表的实际位置还要看它创建或重建时使用的表空间。
+
+```sql
+SHOW VARIABLES LIKE 'innodb_file_per_table';
+SHOW CREATE TABLE orders;
+```
 
 ### 表空间、段、区、页和行有什么关系？
 
@@ -59,9 +75,11 @@ SELECT id, amount FROM orders WHERE user_id = 42;
 | 页 | InnoDB 管理数据和缓存的基本单位，默认大小为 16 KiB |
 | 行 | 表中的一条记录，聚簇索引的叶子页存放行记录 |
 
-**为什么查一行也可能读多个页？** 按主键查找时，需要沿 B+ 树从根页走到叶子页。若树高为 3，就要访问这条路径上的 3 个索引页。根页和中间页若已缓存在 Buffer Pool 中，只有叶子页可能需要从磁盘读取。访问页数和实际磁盘读取次数要分开计算。
+![表空间、段、区、页与行的层次关系](images/Pasted%20image%2020261217203445.png)
 
-![表空间、段、区、页与行的层次关系](../../Pasted%20image%2020261217203445.png)
+**查一行要先遍历段和区吗？** 段和区用于分配空间。按主键查找时，InnoDB 根据索引页中的键和子页指针向下查找，直到在叶子页中定位记录。
+
+**为什么查一行也可能读多个页？** 按主键查找时，需要沿 B+ 树从根页走到叶子页。若树高为 3，就要访问这条路径上的 3 个索引页。根页和中间页若已缓存在 Buffer Pool 中，只有叶子页可能需要从磁盘读取。访问页数和实际磁盘读取次数要分开计算。
 
 ### COMPACT 行格式怎样存一条记录？
 
@@ -74,9 +92,15 @@ SELECT id, amount FROM orders WHERE user_id = 42;
 
 **NULL 和空字符串怎样区分？** 假设 `remark VARCHAR(100) NULL`，值为 NULL 时，对应的 NULL 位被置位，无需存该列的内容和长度。值为 `''` 时，NULL 位未置位，变长字段长度为 0。两者在 SQL 中也要分别用 `IS NULL` 和 `= ''` 判断。
 
-![COMPACT 行记录的额外信息和记录数据](../../Pasted%20image%2020261217204503.png)
+例如，表中有主键 `id` 和可空列 `remark`。这三条记录的区别可以从 NULL 位和长度信息看出来。
 
-参考 MySQL 8.0 手册中的[数据字典](https://dev.mysql.com/doc/refman/8.0/en/data-dictionary-file-removal.html)、[表空间管理](https://dev.mysql.com/doc/refman/8.0/en/innodb-file-space.html)和[行格式](https://dev.mysql.com/doc/refman/8.0/en/innodb-row-format.html)。
+| remark 的值 | 对应 NULL 位 | 长度列表中该列的条目 | 内容占用 |
+| --- | --- | --- | --- |
+| `NULL` | 1 | 无 | 0 字节 |
+| `''` | 0 | 0 | 0 字节 |
+| `'abc'`（utf8mb4） | 0 | 3 | 3 字节 |
+
+![COMPACT 行记录的额外信息和记录数据](images/Pasted%20image%2020261217204503.png)
 
 <a id="extra42"></a>
 
