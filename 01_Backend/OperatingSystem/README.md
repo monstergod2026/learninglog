@@ -11,4 +11,4 @@
 | --- | --- |
 | [互斥锁和自旋锁怎么选？](OperatingSystem.md#extra27) | ⚪ 未复习 |
 | [计数器用了原子变量，为什么还会超卖？](OperatingSystem.md#extra28) | ⚪ 未复习 |
-| [条件变量为什么要配合循环判断？](OperatingSystem.md#extra29) | ⚪ 未复习 |
+| [条件变量为什么要配合循环判断？](OperatingSystem.md#extra29) | 🟡 不熟练 |
