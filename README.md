@@ -8,8 +8,8 @@
 
 - C++ · [语言基础](02_Notes/语言基础.md) · [指针与内存管理](02_Notes/指针与内存管理.md) · [面向对象与虚函数](02_Notes/面向对象与虚函数.md) · [移动语义与模板](02_Notes/移动语义与模板.md) · [STL容器](02_Notes/STL容器.md) · [编译与链接](02_Notes/编译与链接.md)
 - 数据结构 · [红黑树](02_Notes/红黑树.md) · [二叉堆与优先级队列](02_Notes/二叉堆与优先级队列.md)
-- 计算机网络 · [HTTP与传输层](02_Notes/HTTP与传输层.md) · [Linux网络收发](02_Notes/Linux网络收发.md)
-- 数据库 · [SQL与索引](02_Notes/SQL与索引.md) · [MySQL执行流程与InnoDB](02_Notes/MySQL执行流程与InnoDB.md)
+- 计算机网络 · [HTTP与传输层](02_Notes/HTTP与传输层.md) · [Linux 网络收发与 I/O 多路复用](02_Notes/Linux网络收发.md)
+- 数据库 · [SQL与索引](02_Notes/SQL与索引.md) · [MySQL执行流程与InnoDB](02_Notes/MySQL执行流程与InnoDB.md) · [MVCC、行锁与死锁](02_Notes/MVCC与行锁.md)
 
 ## 模拟面试与刷题进度
 

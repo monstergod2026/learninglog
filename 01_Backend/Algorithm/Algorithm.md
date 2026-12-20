@@ -2,7 +2,7 @@
 
 [题目索引](README.md) · [C++ 代码合集](Code.md)
 
-## 43 字符串相乘
+## 43-字符串相乘
 
 [原题](https://leetcode.cn/problems/multiply-strings/) · [查看代码](Code.md#43-字符串相乘)
 
@@ -25,7 +25,7 @@
 - **去零时机**　反转结果之前，高位在字符串末尾。只要长度大于 1 就可以删除末尾多余的零。这样 `0 × 123` 会留下一个 `0`，`10 × 10` 的末尾两个零也不会被删掉。
 - **复杂度**　时间 O(mn)，辅助空间 O(m + n)。
 
-## 1047 删除字符串中的所有相邻重复项
+## 1047-删除字符串中的所有相邻重复项
 
 [原题](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/) · [查看代码](Code.md#1047-删除字符串中的所有相邻重复项)
 

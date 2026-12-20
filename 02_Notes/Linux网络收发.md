@@ -1,6 +1,6 @@
 # Linux网络收发
 
-[学习笔记](README.md) · [相关题目](../01_Backend/ComputerNetwork/README.md)
+[学习笔记](README.md) · [网络题目](../01_Backend/ComputerNetwork/README.md) · [Linux 题目](../01_Backend/Linux/README.md)
 
 ## 网卡收到数据后，应用怎样读到它？
 
@@ -46,3 +46,73 @@
 例如，发送一段无需分片的小数据，按有效载荷的搬运统计，常见路径包含一次 CPU 复制和一次 DMA 读取。如果面试官追问 TCP 为什么还能重传，可以从缓冲区的生命周期解释。发送路径和重传队列可以引用同一份数据，网卡发送完成后，TCP 仍可保留未确认的字节供重传。
 
 ![发送路径与可能的额外操作](../01_Backend/ComputerNetwork/images/Pasted%20image%2020261217201020.png)
+
+## 从 accept 到连接处理
+
+监听 socket 负责接收新连接，通信 socket 负责收发数据。假设 A、B 都已完成握手并排在全连接队列中，第一次 `accept()` 取走一个连接，返回新的通信 fd。监听 fd 继续存在，另一个连接可以等下一次调用。
+
+- 队列为空时，阻塞监听 fd 上的 `accept()` 会等待。非阻塞监听 fd 则返回 -1，错误码为 `EAGAIN` 或 `EWOULDBLOCK`。
+- 若用 ET 监听新连接，一次通知可能对应多个连接。通常要在非阻塞监听 fd 上循环接受连接，直到队列暂时为空。
+- Linux 上不要假定新连接会继承监听 fd 的非阻塞标志。若通信 fd 也走非阻塞路径，可以用 `accept4` 指定 `SOCK_NONBLOCK`。
+
+### 每个连接交给一个线程时，谁负责释放资源？
+
+```cpp
+pthread_t tid;
+int rc = pthread_create(&tid, nullptr, threadMethod, td);
+```
+
+四个参数依次是线程 ID 的输出地址、线程属性、入口函数和传给入口的参数。普通非静态成员函数有隐式的 this 参数，常用静态函数作入口，把服务对象指针和连接 fd 放在参数中。
+
+```cpp
+static void* threadMethod(void* arg) {
+    std::unique_ptr<threadData> td(static_cast<threadData*>(arg));
+    td->_server->HTTPServerIO(td->_sock);
+    return nullptr;
+}
+```
+
+这里假设每个连接有独立的堆对象，创建成功后由工作线程接管，通信 fd 由处理函数负责关闭，服务对象在处理完成前一直存活。若 `rc != 0`，线程没有创建成功，调用方仍要释放参数和关闭连接。
+
+默认创建的线程需要安排回收。可以由管理线程调用 `pthread_join`，也可以在线程入口调用 `pthread_detach(pthread_self())` 使其分离。分离只解决线程退出后的线程资源回收，不能替代关闭 fd、释放业务对象或管理服务对象的生命周期。
+
+## I/O 多路复用
+
+一个线程可以等待多个 fd。就绪通知回答“哪些 fd 现在值得尝试读写”，消息是否完整仍由应用协议判断。
+
+| 对比项 | select | poll | epoll |
+| --- | --- | --- | --- |
+| 关注集合 | fd_set 位图 | pollfd 数组 | 内核持续维护的监听项 |
+| 每轮等待 | 重新传入集合，返回时集合被改写 | 传入数组，查看 revents | 增删改与等待分开，返回就绪事件 |
+| 应用如何取结果 | 遍历可能的 fd | 遍历数组 | 遍历本轮返回的事件 |
+| 主要限制 | fd 编号受 FD_SETSIZE 约束 | 数组规模与系统资源 | 系统资源和监听项上限 |
+| 通知方式 | 水平触发语义 | 水平触发语义 | 默认 LT，可选 ET |
+
+**为什么 select 要重设集合？** 假设原集合是 {3, 5, 7}，本轮只有 5 可读。返回后读集合只剩 {5}。直接把它传给下一轮会漏掉 3 和 7，因此通常保存主集合，每轮复制一份用于等待。
+
+**epoll 省在哪里？** 常见 Linux 实现用红黑树维护注册项，用就绪链表汇集活动项。上万条连接中只有几条活跃时，应用不必每次扫描整张表。若几乎所有连接都活跃，处理实际数据的成本依然存在。
+
+### 注册、等待与处理
+
+```cpp
+// 接口示意，假设 fd 已设置为非阻塞，省略错误处理和关闭流程。
+int epfd = epoll_create1(0);
+epoll_event ev{};
+ev.events = EPOLLIN | EPOLLET;
+ev.data.fd = fd;
+epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &ev);
+epoll_event ready[64];
+int n = epoll_wait(epfd, ready, 64, -1);
+```
+
+`ADD` 添加监听，`MOD` 修改关注事件，`DEL` 移除监听。等待超时参数 -1 表示无限等待，返回正数时只处理前 n 个事件，返回 -1 时先检查错误原因。
+
+| 标志 | 收到通知后的动作 |
+| --- | --- |
+| EPOLLIN | 尝试读取。TCP 读到 0 表示对端已关闭发送方向 |
+| EPOLLOUT | 尝试发送待写数据。可写不保证整块写完，也不表示对端已收到 |
+| EPOLLERR | 检查错误原因，例如套接字的 SO_ERROR |
+| EPOLLHUP | 检查挂断和剩余数据，可能与可读事件同时出现 |
+| EPOLLET | 选择边缘触发，影响通知方式 |
+
+**一次只读 1 KiB 会怎样？** 假设 TCP 缓冲区已有 8 KiB。LT 下仍可读，后续等待仍能报告。ET 下若对端不再发送，剩余 7 KiB 可能一直没有新通知。通常循环读到 `EAGAIN` 或 `EWOULDBLOCK` 再返回事件循环。遇到 `EINTR` 可重试，读到 0 或其他错误则分别处理。非阻塞模式让最后一次读取能及时返回。
