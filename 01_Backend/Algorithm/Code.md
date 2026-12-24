@@ -62,3 +62,130 @@ public:
     }
 };
 ```
+
+## 206-反转链表
+
+[返回思路](Algorithm.md#206-反转链表)
+
+```cpp
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        if (!head || !head->next) return head;
+        ListNode* newHead = reverseList(head->next);
+        head->next->next = head;
+        head->next = nullptr;
+        return newHead;
+    }
+};
+```
+
+## 18-四数之和
+
+[返回思路](Algorithm.md#18-四数之和)
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> fourSum(vector<int>& nums, int target) {
+        sort(nums.begin(), nums.end());
+        const int n = nums.size();
+        vector<vector<int>> answer;
+        for (int i = 0; i + 3 < n; ++i) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+            for (int j = i + 1; j + 2 < n; ++j) {
+                if (j > i + 1 && nums[j] == nums[j - 1]) continue;
+                int left = j + 1, right = n - 1;
+                while (left < right) {
+                    long long sum = 0LL + nums[i] + nums[j] + nums[left] + nums[right];
+                    if (sum < target) {
+                        ++left;
+                    } else if (sum > target) {
+                        --right;
+                    } else {
+                        answer.push_back({nums[i], nums[j], nums[left], nums[right]});
+                        int low = nums[left], high = nums[right];
+                        while (left < right && nums[left] == low) ++left;
+                        while (left < right && nums[right] == high) --right;
+                    }
+                }
+            }
+        }
+        return answer;
+    }
+};
+```
+
+## 429-N叉树的层序遍历
+
+[返回思路](Algorithm.md#429-N叉树的层序遍历)
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> levelOrder(Node* root) {
+        vector<vector<int>> result;
+        if (!root) return result;
+        queue<Node*> pending;
+        pending.push(root);
+        while (!pending.empty()) {
+            int count = pending.size();
+            vector<int> level;
+            while (count-- > 0) {
+                Node* current = pending.front();
+                pending.pop();
+                level.push_back(current->val);
+                for (Node* child : current->children) {
+                    if (child) pending.push(child);
+                }
+            }
+            result.push_back(move(level));
+        }
+        return result;
+    }
+};
+```
+
+## 946-验证栈序列
+
+[返回思路](Algorithm.md#946-验证栈序列)
+
+```cpp
+class Solution {
+public:
+    bool validateStackSequences(vector<int>& pushed, vector<int>& popped) {
+        stack<int> pending;
+        size_t i = 0;
+        for (int value : pushed) {
+            pending.push(value);
+            while (!pending.empty() && i < popped.size() && pending.top() == popped[i]) {
+                pending.pop();
+                ++i;
+            }
+        }
+        return pending.empty() && i == popped.size();
+    }
+};
+```
+
+## 面试题08-01-三步问题
+
+[返回思路](Algorithm.md#面试题08-01-三步问题)
+
+```cpp
+class Solution {
+public:
+    int waysToStep(int n) {
+        constexpr int mod = 1000000007;
+        if (n <= 1) return 1;
+        int first = 1, second = 1, third = 2;
+        for (int i = 3; i <= n; ++i) {
+            int next = (0LL + first + second + third) % mod;
+            first = second;
+            second = third;
+            third = next;
+        }
+        return third;
+    }
+};
+```
