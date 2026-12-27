@@ -19,7 +19,7 @@
 | [Linux](01_Backend/Linux/README.md) | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ | 3 / 15 | 20.0% | 30.0% |
 | [操作系统](01_Backend/OperatingSystem/README.md) | 🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜ | 1 / 7 | 14.3% | 21.4% |
 | [计算机网络](01_Backend/ComputerNetwork/README.md) | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ | 2 / 13 | 15.4% | 34.6% |
-| [数据库](01_Backend/Database/README.md) | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ | 3 / 15 | 20.0% | 33.3% |
+| [数据库](01_Backend/Database/README.md) | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ | 5 / 23 | 21.7% | 47.8% |
 | [算法刷题](01_Backend/Algorithm/README.md) | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ | — | 待评估 | 待评估 |
 | [项目八股](01_Backend/Interview/README.md) | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ | 14 / 57 | 24.6% | 34.2% |
 
