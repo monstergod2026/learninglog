@@ -280,6 +280,34 @@ public:
 };
 ```
 
+## 703-数据流中的第K大元素
+
+[返回思路](Algorithm.md#703-数据流中的第K大元素)
+
+```cpp
+class KthLargest {
+    priority_queue<int, vector<int>, greater<int>> pq;
+    int k;
+
+public:
+    KthLargest(int k, vector<int>& nums) : k(k) {
+        for (int num : nums) {
+            add(num);
+        }
+    }
+
+    int add(int val) {
+        if (static_cast<int>(pq.size()) < k) {
+            pq.push(val);
+        } else if (val > pq.top()) {
+            pq.pop();
+            pq.push(val);
+        }
+        return pq.top();
+    }
+};
+```
+
 ## 1046-最后一块石头的重量
 
 [返回思路](Algorithm.md#1046-最后一块石头的重量)
@@ -297,6 +325,61 @@ public:
             if (first > second) heap.push(first - second);
         }
         return heap.empty() ? 0 : heap.top();
+    }
+};
+```
+
+## 130-被围绕的区域
+
+[返回思路](Algorithm.md#130-被围绕的区域)
+
+```cpp
+class Solution {
+    static constexpr int dirs[4][2] = {{1, 0}, {-1, 0}, {0, -1}, {0, 1}};
+
+    void bfs(vector<vector<char>>& board, int r, int c, char mark) {
+        const int m = board.size(), n = board[0].size();
+        queue<pair<int, int>> q;
+        q.emplace(r, c);
+        board[r][c] = mark;
+        while (!q.empty()) {
+            auto [a, b] = q.front();
+            q.pop();
+            for (const auto& [dr, dc] : dirs) {
+                int x = a + dr, y = b + dc;
+                if (x >= 0 && x < m && y >= 0 && y < n && board[x][y] == 'O') {
+                    board[x][y] = mark;
+                    q.emplace(x, y);
+                }
+            }
+        }
+    }
+
+public:
+    void solve(vector<vector<char>>& board) {
+        if (board.empty() || board[0].empty()) return;
+        const int m = board.size(), n = board[0].size();
+
+        // 从四条边界上的 'O' 出发，将连通区域临时标记为 '.'。
+        for (int j = 0; j < n; ++j) {
+            if (board[0][j] == 'O') bfs(board, 0, j, '.');
+            if (board[m - 1][j] == 'O') bfs(board, m - 1, j, '.');
+        }
+        for (int i = 1; i < m - 1; ++i) {
+            if (board[i][0] == 'O') bfs(board, i, 0, '.');
+            if (board[i][n - 1] == 'O') bfs(board, i, n - 1, '.');
+        }
+
+        // 剩余的 'O' 必被围绕，直接改为 'X'；'.' 还原为 'O'。
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (board[i][j] == 'O') {
+                    board[i][j] = 'X';
+                } else if (board[i][j] == '.') {
+                    board[i][j] = 'O';
+                }
+            }
+        }
     }
 };
 ```
@@ -331,6 +414,53 @@ public:
             }
         }
         return islands;
+    }
+};
+```
+
+## 695-岛屿的最大面积
+
+[返回思路](Algorithm.md#695-岛屿的最大面积)
+
+```cpp
+class Solution {
+    static constexpr int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    int bfs(const vector<vector<int>>& grid, vector<vector<bool>>& vis, int r, int c) {
+        const int m = grid.size(), n = grid[0].size();
+        queue<pair<int, int>> q;
+        q.emplace(r, c);
+        vis[r][c] = true;
+        int area = 1;
+        while (!q.empty()) {
+            auto [x, y] = q.front();
+            q.pop();
+            for (const auto& [dr, dc] : dirs) {
+                int ni = x + dr, nj = y + dc;
+                if (ni >= 0 && ni < m && nj >= 0 && nj < n && grid[ni][nj] == 1 && !vis[ni][nj]) {
+                    vis[ni][nj] = true;
+                    q.emplace(ni, nj);
+                    ++area;
+                }
+            }
+        }
+        return area;
+    }
+
+public:
+    int maxAreaOfIsland(vector<vector<int>>& grid) {
+        if (grid.empty() || grid[0].empty()) return 0;
+        const int m = grid.size(), n = grid[0].size();
+        vector<vector<bool>> vis(m, vector<bool>(n, false));
+        int res = 0;
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (grid[i][j] == 1 && !vis[i][j]) {
+                    res = max(res, bfs(grid, vis, i, j));
+                }
+            }
+        }
+        return res;
     }
 };
 ```
